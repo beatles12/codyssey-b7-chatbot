@@ -6,6 +6,7 @@ import Link from "next/link";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
+import { authRequest } from "@/lib/auth";
 
 export default function SignupPage() {
   const [errors, setErrors] = useState<{
@@ -14,12 +15,16 @@ export default function SignupPage() {
     confirmPassword?: string;
   }>({});
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const data = new FormData(event.currentTarget);
-    const username = String(data.get("username") ?? "").trim();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const username = String(data.get("username") ?? "")
+      .trim()
+      .normalize("NFC");
     const password = String(data.get("password") ?? "");
     const confirmPassword = String(data.get("confirmPassword") ?? "");
 
@@ -42,7 +47,24 @@ export default function SignupPage() {
 
     if (nextErrors.username || nextErrors.password || nextErrors.confirmPassword) return;
 
-    setMessage("입력 확인 완료. 실제 회원가입은 API 연동 후 가능합니다.");
+    setSubmitting(true);
+
+    try {
+      const response = await authRequest("signup", username, password);
+
+      if (response.status === 409) {
+        setErrors({ username: "이미 사용 중인 아이디예요." });
+      } else if (response.ok) {
+        setMessage("회원가입이 완료됐어요. 로그인해 주세요.");
+        form.reset();
+      } else {
+        setMessage("회원가입에 실패했어요. 입력값을 확인해 주세요.");
+      }
+    } catch {
+      setMessage("서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -78,8 +100,8 @@ export default function SignupPage() {
           error={errors.confirmPassword}
         />
 
-        <Button type="submit" fullWidth>
-          회원가입
+        <Button type="submit" fullWidth disabled={submitting}>
+          {submitting ? "가입 중..." : "회원가입"}
         </Button>
 
         {message && (

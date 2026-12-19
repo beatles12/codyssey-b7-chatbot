@@ -6,15 +6,18 @@ import Link from "next/link";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
+import { authRequest, getCurrentUser, setAccessToken } from "@/lib/auth";
 
 export default function LoginPage() {
   const [errors, setErrors] = useState<{ username?: string; password?: string }>({});
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     const username = String(data.get("username") ?? "").trim();
     const password = String(data.get("password") ?? "");
 
@@ -28,7 +31,44 @@ export default function LoginPage() {
 
     if (nextErrors.username || nextErrors.password) return;
 
-    setMessage("입력 확인 완료. 실제 로그인은 API 연동 후 가능합니다.");
+    setSubmitting(true);
+
+    try {
+      const response = await authRequest("login", username, password);
+
+      if (response.status === 401) {
+        setErrors({ password: "아이디 또는 비밀번호가 올바르지 않습니다." });
+        return;
+      }
+
+      if (!response.ok) {
+        setMessage("로그인에 실패했어요. 입력값을 확인해 주세요.");
+        return;
+      }
+
+      const { access_token } = await response.json();
+
+      if (typeof access_token !== "string") {
+        throw new Error("인증 토큰 오류");
+      }
+
+      const userResponse = await getCurrentUser(access_token);
+
+      if (!userResponse.ok) {
+        setMessage("사용자 인증에 실패했어요.");
+        return;
+      }
+
+      const user = await userResponse.json();
+
+      setAccessToken(access_token);
+      setMessage(`${user.username}님, 로그인 인증에 성공했어요.`);
+      form.reset();
+    } catch {
+      setMessage("로그인 요청을 완료하지 못했어요. 다시 시도해 주세요.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -54,8 +94,8 @@ export default function LoginPage() {
           error={errors.password}
         />
 
-        <Button type="submit" fullWidth>
-          로그인
+        <Button type="submit" fullWidth disabled={submitting}>
+          {submitting ? "로그인 중..." : "로그인"}
         </Button>
 
         {message && (
