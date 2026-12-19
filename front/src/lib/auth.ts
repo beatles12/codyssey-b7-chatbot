@@ -27,3 +27,21 @@ export function getCurrentUser(token: string) {
     signal: AbortSignal.timeout(10000),
   });
 }
+
+// 로그아웃 및 인증 토큰 제거
+export async function logout() {
+  const token = getAccessToken();
+  if (!token) return;
+
+  const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/auth/logout`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(10000),
+  });
+
+  if (!response.ok && response.status !== 401) {
+    throw new Error("로그아웃에 실패했어요.");
+  }
+
+  setAccessToken(null);
+}
