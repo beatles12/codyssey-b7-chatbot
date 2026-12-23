@@ -14,12 +14,13 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-function RetryPreview() {
+// AI 오류 3종은 다시 시도 버튼까지 함께 확인한다
+function RetryPreview({ code }: { code: string }) {
   const [retrying, setRetrying] = useState(false);
 
   return (
     <ChatError
-      code="AI_TIMEOUT"
+      code={code}
       requestId="req_example"
       onRetry={() => setRetrying(true)}
       retrying={retrying}
@@ -28,15 +29,15 @@ function RetryPreview() {
 }
 
 export const Timeout: Story = {
-  render: () => <RetryPreview />,
+  render: () => <RetryPreview code="AI_TIMEOUT" />,
 };
 
 export const AiError: Story = {
-  args: { code: "AI_ERROR" },
+  render: () => <RetryPreview code="AI_ERROR" />,
 };
 
 export const CardError: Story = {
-  args: { code: "CARD_FORMAT_ERROR" },
+  render: () => <RetryPreview code="CARD_FORMAT_ERROR" />,
 };
 
 export const LoginRequired: Story = {
