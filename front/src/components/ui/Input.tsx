@@ -1,3 +1,5 @@
+"use client";
+
 import { useId } from "react";
 import type { InputHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
@@ -25,7 +27,7 @@ export function Input({ label, error, hint, className, id, ...props }: InputProp
         aria-invalid={error ? true : undefined}
         aria-describedby={message ? messageId : undefined}
         className={cn(
-          "min-h-touch rounded-control border-[1.5px] border-[#cbd3d9] bg-background px-3.5 text-[15px] text-foreground placeholder:text-subtle",
+          "min-h-touch rounded-control border-[1.5px] border-line bg-background px-3.5 text-[15px] text-foreground placeholder:text-subtle",
           "focus-visible:border-primary disabled:bg-surface disabled:text-subtle",
           error && "border-danger bg-danger-soft/40",
           className,

@@ -18,7 +18,7 @@ function Mark({ size }: { size: number }) {
     <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className="shrink-0">
       <rect width="48" height="48" rx="12" fill="var(--color-primary)" />
       <path
-        fill="#fff"
+        fill="var(--color-background)"
         d="M24 9.5c-6.9 0-12.5 5.4-12.5 12.1 0 8.6 12.5 18.9 12.5 18.9s12.5-10.3 12.5-18.9C36.5 14.9 30.9 9.5 24 9.5Z"
       />
       <circle cx="24" cy="21.6" r="4.6" fill="var(--color-primary)" />
