@@ -6,104 +6,93 @@ import { RegionResults } from "./RegionResults";
 const meta = {
   title: "Chat/RegionResults",
   component: RegionResults,
-  parameters: { layout: "fullscreen" },
+  decorators: [
+    (Story) => (
+      <div className="flex max-w-xl flex-col p-4">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof RegionResults>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// 화면 확인용 예시 데이터
-const SAMPLE_REGIONS: RegionCardData[] = [
+// 여러 명 여행 예시 (기획서 v10 시나리오 B, 화면 확인용 데이터)
+const GROUP_REGIONS: RegionCardData[] = [
   {
     no: "01",
-    area: "강원 · 국내",
-    city: "양양",
-    imageUrl:
-      "https://upload.wikimedia.org/wikipedia/commons/4/40/%EC%96%91%EC%96%91_%EC%9D%B8%EA%B5%AC%ED%95%B4%EB%B3%80.jpg",
-    summary: "서핑과 해변 휴식을 한 곳에서",
-    fits: ["예산 적합", "액티비티"],
-    activities: "서핑 · 해변 카페 · 산책",
-    costPerPerson: "30~45만 원",
-    costTotal: "120~180만 원",
-    caution: "날씨에 따라 서핑이 제한될 수 있어요.",
+    sido: "강원",
+    sigungu: "양양군",
+    tags: ["휴양", "액티비티"],
+    reason: "서핑과 해변 휴식을 한곳에서",
+    taste: "서핑(액티비티), 해변 카페(휴양)",
   },
   {
     no: "02",
-    area: "강원 · 국내",
-    city: "강릉",
-    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/1/1f/Gyeongpo_Beach_20220502_025.jpg",
-    summary: "바다와 커피를 즐기는 여유로운 여행",
-    fits: ["시간 적합", "휴양"],
-    activities: "경포해변 · 카페 · 산책",
-    costPerPerson: "25~40만 원",
-    costTotal: "100~160만 원",
-    caution: "주말에는 관광객이 많을 수 있어요.",
+    sido: "경남",
+    sigungu: "남해군",
+    tags: ["휴양", "자연"],
+    reason: "바다 전망 숙소와 산책, 체험 활동",
+    taste: "패러글라이딩, 전망 숙소 산책",
   },
   {
     no: "03",
-    area: "강원 · 국내",
-    city: "속초",
-    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/5/55/Sokcho_Beach_20221210_001.jpg",
-    summary: "산과 바다, 먹거리를 함께 즐기는 여행",
-    fits: ["예산 적합", "미식"],
-    activities: "속초해변 · 시장 · 산책",
-    costPerPerson: "28~42만 원",
-    costTotal: "112~168만 원",
-    caution: "이동 시간을 미리 확인해 주세요.",
+    sido: "강원",
+    sigungu: "강릉시",
+    tags: ["휴양", "액티비티"],
+    reason: "카페 거리와 해변, 자전거 코스",
+    taste: "서핑과 자전거, 카페 거리 휴식",
   },
 ];
 
-// 추천 지역 선택 테스트
-function ResultsPreview() {
+// 선택 요청을 흉내 내는 미리보기. 실제 선택 저장은 서버가 한다.
+function SelectPreview({ animated = false }: { animated?: boolean }) {
+  const [selectingNo, setSelectingNo] = useState<string>();
   const [selectedNo, setSelectedNo] = useState<string>();
 
+  function handleSelect(region: RegionCardData) {
+    setSelectingNo(region.no);
+    setTimeout(() => {
+      setSelectingNo(undefined);
+      setSelectedNo(region.no);
+    }, 800);
+  }
+
   return (
-    <>
-      <p className="px-6 pt-4 text-sm text-muted">
-        테스트용 예시입니다. 지역과 비용은 실제 AI 추천 결과가 아닙니다.
-      </p>
-
-      <RegionResults
-        regions={SAMPLE_REGIONS}
-        selectedNo={selectedNo}
-        onSelect={(region) => setSelectedNo(region.no)}
-      />
-
-      <p role="status" className="px-6 pb-4 text-sm text-primary">
-        {selectedNo
-          ? `선택 지역: ${SAMPLE_REGIONS.find((region) => region.no === selectedNo)?.city}`
-          : "선택한 지역이 없어요."}
-      </p>
-
-      <p className="px-6 pb-4 text-xs text-muted">
-        사진:{" "}
-        <a href="https://commons.wikimedia.org/wiki/File:양양_인구해변.jpg">양양(Yunjinlee)</a>
-        {" · "}
-        <a href="https://commons.wikimedia.org/wiki/File:Gyeongpo_Beach_20220502_025.jpg">
-          강릉(Mobius6)
-        </a>
-        {" · "}
-        <a href="https://commons.wikimedia.org/wiki/File:Sokcho_Beach_20221210_001.jpg">
-          속초(Mobius6)
-        </a>
-        {" / Wikimedia Commons · "}
-        <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
-      </p>
-    </>
+    <RegionResults
+      regions={GROUP_REGIONS}
+      animated={animated}
+      selectingNo={selectingNo}
+      selectedNo={selectedNo}
+      onSelect={handleSelect}
+    />
   );
 }
 
-export const Default: Story = {
-  args: {
-    regions: SAMPLE_REGIONS,
-    onSelect: () => undefined,
-  },
-  render: () => <ResultsPreview />,
+// 카드 3개가 0.5초 간격으로 하나씩 나타남 (처음 받았을 때)
+export const Revealing: Story = {
+  args: { regions: GROUP_REGIONS },
+  render: () => <SelectPreview animated />,
 };
 
+// 선택 버튼을 눌러 한 곳을 고름
+export const SelectFlow: Story = {
+  args: { regions: GROUP_REGIONS },
+  render: () => <SelectPreview />,
+};
+
+// 선택이 끝난 뒤 다시 연 상담
+export const Selected: Story = {
+  args: { regions: GROUP_REGIONS, selectedNo: "01" },
+};
+
+// 후보가 3곳보다 적을 때는 있는 만큼만
+export const TwoRegions: Story = {
+  args: { regions: GROUP_REGIONS.slice(0, 2), onSelect: () => {} },
+};
+
+// 추천 결과가 없을 때
 export const Empty: Story = {
-  args: {
-    regions: [],
-    onSelect: () => undefined,
-  },
+  args: { regions: [] },
 };
