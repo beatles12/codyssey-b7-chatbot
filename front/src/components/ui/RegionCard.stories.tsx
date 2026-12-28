@@ -6,7 +6,7 @@ const meta = {
   component: RegionCard,
   decorators: [
     (Story) => (
-      <div className="w-[220px]">
+      <div className="max-w-[360px]">
         <Story />
       </div>
     ),

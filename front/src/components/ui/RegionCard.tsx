@@ -41,21 +41,21 @@ function RegionImage({ url, name }: { url?: string | null; name: string }) {
 
   if (!url || failed) {
     return (
-      <div className="flex aspect-[4/3] items-center justify-center rounded-control bg-surface text-xs text-muted">
+      <div className="flex h-28 items-center justify-center rounded-control bg-surface text-xs text-muted">
         {failed ? "이미지를 불러올 수 없어요." : "지역 이미지 준비 중"}
       </div>
     );
   }
 
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-control">
+    <div className="relative h-28 w-full overflow-hidden rounded-control">
       <Image
         src={url}
         alt={`${name} 대표 이미지`}
         fill
         unoptimized
-        sizes="240px"
-        className="object-cover"
+        sizes="360px"
+        className="object-cover object-bottom"
         onError={() => setFailed(true)}
       />
     </div>
@@ -75,24 +75,27 @@ export function RegionCard({
   return (
     <Card
       className={cn(
-        "flex w-full flex-col gap-2.5 p-3",
+        // p-3!: Card 기본 안쪽 여백(p-5)보다 좁게 쓰려고 우선 적용한다
+        "flex w-full flex-col gap-2 p-3!",
         isSelected && "ring-2 ring-primary",
         isDisabled && "opacity-50",
       )}
     >
       <RegionImage key={data.imageUrl ?? ""} url={data.imageUrl} name={data.sigungu} />
 
-      <p className="font-mono text-xs tracking-wide text-muted">
-        {data.no} · {data.sido} · {data.sigungu}
-      </p>
-      <h3 className="text-xl font-extrabold tracking-tight">{data.sigungu}</h3>
-
-      <div className="flex flex-wrap gap-1.5">
-        {data.tags.slice(0, 2).map((tag) => (
-          <Chip key={tag} variant="primary">
-            {tag}
-          </Chip>
-        ))}
+      {/* 한 줄에 지역명, 번호와 시도, 태그를 함께 둔다 (디자인 v9 화면 05) */}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <h3 className="text-lg font-extrabold tracking-tight">{data.sigungu}</h3>
+        <p className="font-mono text-xs text-muted">
+          {data.no} · {data.sido}
+        </p>
+        <div className="ml-auto flex gap-1.5">
+          {data.tags.slice(0, 2).map((tag) => (
+            <Chip key={tag} variant="primary">
+              {tag}
+            </Chip>
+          ))}
+        </div>
       </div>
 
       <p className="text-sm leading-normal">{data.reason}</p>
@@ -113,6 +116,7 @@ export function RegionCard({
           className="mt-1"
           disabled={isDisabled || selecting || !onSelect}
           onClick={onSelect}
+          aria-label={`${data.sigungu} 선택`}
         >
           {selecting ? "선택 중..." : "선택"}
         </Button>
