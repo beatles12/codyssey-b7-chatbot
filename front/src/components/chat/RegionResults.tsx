@@ -57,15 +57,13 @@ export function RegionResults({
         const canSelect = !selectedNo && !selectingNo && onSelect;
 
         return (
-          <ChatBubble key={region.no} role="assistant" className="p-2">
-            <div className="w-[220px]">
-              <RegionCard
-                data={region}
-                status={getCardStatus(region.no, selectedNo)}
-                selecting={isSelecting}
-                onSelect={canSelect ? () => onSelect(region) : undefined}
-              />
-            </div>
+          <ChatBubble key={region.no} role="assistant" className="w-full max-w-[376px]! p-2!">
+            <RegionCard
+              data={region}
+              status={getCardStatus(region.no, selectedNo)}
+              selecting={isSelecting}
+              onSelect={canSelect ? () => onSelect(region) : undefined}
+            />
           </ChatBubble>
         );
       })}
